@@ -6,3 +6,6 @@ docker/app.env
 docker/db.env
 *.env
 .env
+.env.*
+!.env.example
+storage/dbbk/

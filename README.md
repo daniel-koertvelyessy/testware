@@ -3,7 +3,7 @@
 ## Content
 testWare enables you to manage the testing and maintenance of your location and equipment.
 
-Current version: `1.82.11`
+Current version: `1.82.29`
 
 - [Install testWare instance](#install-testware-instance)
 - [testWare commands](#testware-commands)
@@ -23,7 +23,7 @@ There are mainly two ways to install your instance of testWare:
 Make sure your server meets the following requirements:
 - Linux-based system (Ubuntu or Debian)
 - Apache server (or nginx reverse proxy)
-- php min. version 8.2
+- php min. version 8.5
 - SQL database system such as PostgreSQL or MariaDB / mySQL
 - Composer installed
 - npm installed
@@ -71,101 +71,7 @@ php artisan testware:install
 ```
 
 ## Docker
-Make sure you have docker and docker-compose installed on your host system. All docker based instances have PostreSQL as database service installed.
-
-
-### docker-compose.yml
-Your example for a `docker-compose.yml` file with an external env files:
-```
-services:
-  app:
-    image: thermocontrol/testware
-    restart: always
-    container_name: testware-app
-    env_file:
-      - app.env
-    ports:
-      - 80:80
-      - 443:443
-    volumes:
-      - testware-files:/var/www/html/storage/app
-    depends_on:
-      - db
-
-  db:
-    image: postgres:14
-    restart: always
-    env_file:
-      - db.env
-    ports:
-      - 5432:5432
-    container_name: testware-db
-    working_dir: /data/pgsql
-    volumes:
-      - testware-db-data:/var/lib/postgresql/data
-
-volumes:
-  testware-files:
-  testware-db-data:
-```
-
-Example for the `app.env` file
-```
-# Set testware enviorment
-APP_URL="http://domain.tld"
-APP_PORT=80
-APP_DEBUG=false
-
-# setup mail server
-MAIL_MAILER=smtp
-MAIL_HOST=smtp.mailtrap.io
-MAIL_PORT=2525
-MAIL_USERNAME=mailtrapUseName
-MAIL_PASSWORD=mailtrapPassWOrd
-MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS="your.email@domain.tld"
-MAIL_FROM_NAME="NAME"
-
-#Connect Database
-DB_HOST=db
-DB_PORT=5432
-DB_DATABASE=testware
-DB_USERNAME=testWareDbUser
-DB_PASSWORD=yourMostSecurePasswordYouCanThinkOf
-
-# # # # # # # # # # # # # # # # # # # # # # # 
-#   IMPORTANT                               #
-#   Make sure that the DB credentials are   #
-#   the same as specified in the db.env     #
-# # # # # # # # # # # # # # # # # # # # # # # 
-```
-
-Example for the `db.env` file
-```
-#Connect Database
-POSTGRES_DB=testware
-POSTGRES_USER=testWareDbUser
-POSTGRES_PASSWORD=yourMostSecurePasswordYouCanThinkOf
-
-# # # # # # # # # # # # # # # # # # # # # # # 
-#   IMPORTANT                               #
-#   Make sure that the DB credentials are   #
-#   the same as specified in the app.env    #
-# # # # # # # # # # # # # # # # # # # # # # # 
-```
-
-Start the docker containers use the following command `docker-compose up -d`
-
-If this is the first time you run the command, docker-compose will download the necessary docker images and initiate the environment. Depending on your internet connection, this may take a minute or two.
-> if you want to see the log output of the docker-compse steps just leave out the `-d` option which stands for `detachted`.
-
-Suppose the service name of the testWare application is `app` you can initiate the internal installation [command](#testware-commands) with:
-
-```bash
-docker-compose exec app php artisan testware:install
-```
-
-The `testware:install` command will guide you through the setup of the database and first user / employee.
+The official image includes PHP 8.5 and serves HTTP on port 80 by default. It does not contain a database or TLS certificate. For reverse-proxy and closed-network deployments, see the [Docker deployment and TLS guide](docker/README.md).
 
 ## Run the web-installer
 After completing the installation of your testWare instance, you can run the web-based installer at `domain.tld/installer`
@@ -176,7 +82,7 @@ The web-installer initiates your company, location, users, and employees. This s
 You may start to build your environment with locations and equipment. See [firstSteps.md](firstSteps.md) for help and guidance.
 
 ## testWare commands
-As soon your instance of testWare is up and running, you have the possibility to run Laravel related commands in the console. Usually, you do not need to worry about this as we got all covered. However, there are some specific commands for your testWare instance available. These commands follow the syntax `php artisan command:task {value} [options]`. Please note that using docker or other containerization deamon you need to prefix the syntax with the respective commands, e.g., for docker-compose the syntax would be `docker-compose exec app php artisan command:task {value} [options]` (provided the service name for testWare in the docker-compose.yml is set to `app`. See the respective [section](#docker-composeyml) for details).
+As soon your instance of testWare is up and running, you have the possibility to run Laravel related commands in the console. Usually, you do not need to worry about this as we got all covered. However, there are some specific commands for your testWare instance available. These commands follow the syntax `php artisan command:task {value} [options]`. For Docker Compose, use `docker compose exec app php artisan command:task {value} [options]` (assuming the app service is named `app`; see the [Docker deployment guide](docker/README.md)).
 
 In the following sections the header is the `command:task` command with respective explanations.
 
