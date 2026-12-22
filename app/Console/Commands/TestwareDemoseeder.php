@@ -41,7 +41,7 @@ class TestwareDemoseeder extends Command
 
         //    dd(getenv('APP_ENV'));
 
-        if (getenv('APP_ENV') != 'demo') {
+        if (getenv('APP_ENV') === 'production') {
 
             if (! $this->loginSysAdmin()) {
                 return 1;
@@ -73,11 +73,17 @@ class TestwareDemoseeder extends Command
     {
         $this->info('✓  Turning on maintenance mode');
         Artisan::call('down');
-        $output = '';
         $this->info('✓  Reset database and fill with Demo data');
-        Artisan::call('migrate:fresh --seeder=DemodataSeeder --force', [], $output);
-        $this->info('✓  Task completed. Switching off maintenance mode');
-        Artisan::call('up');
+        try {
+            Artisan::call('migrate:fresh', [
+                '--seeder' => \seeders\DemodataSeeder::class,
+                '--force' => true,
+            ]);
+        } finally {
+            Artisan::call('up');
+        }
+
+        $this->info('✓  Task completed. Maintenance mode is off');
 
     }
 
